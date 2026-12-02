@@ -1,0 +1,42 @@
+Name: WebBrowser
+DisplayName: Web Browser
+Version: 0.1.0
+Description: >-
+  Web pages in the world: Chromium (through the Chromium Embedded Framework) drawn at full
+  resolution onto a window you use with your hands or controllers. Touch to click, keep touching
+  and move to drag, point and pull the trigger from afar, thumbstick to scroll; a keyboard of its
+  own that comes up when a page wants typing; links and sign-in popups open windows of their own;
+  sign-ins (a Google account...) kept between runs if the project allows it.
+  Needs CEF installed (Arch: the AUR "cef" package) and the OpenXR package.
+Author: CatEngine
+License: Apache-2.0
+ScriptAPI: 7
+Dependencies:
+  OpenXR: ">=0.7.0"
+Keywords: [web, browser, chromium, cef, xr, vr, keyboard]
+Settings:
+  - Name: HomePage
+    Label: Home Page
+    Type: Text
+    Default: https://www.google.com
+    Tooltip: What a new window opens.
+  - Name: KeepSignIns
+    Label: Keep Sign-Ins
+    Type: Toggle
+    Default: "false"
+    Tooltip: >-
+      Keep cookies and sign-ins (a Google account...) between runs, in
+      ~/.local/share/CatEngine/<game>/WebBrowser. Off: every run is a private session. Takes
+      effect the next time the editor (or game) starts.
+  - Name: CEFDirectory
+    Label: CEF Directory
+    Type: Text
+    Default: /usr/lib/cef
+    Tooltip: Where libcef.so and its resources (icudtl.dat, the .pak files, locales) are.
+  - Name: CEFIncludeDirectory
+    Label: CEF Include Directory
+    Type: Text
+    Default: /usr/include/cef
+    Tooltip: The folder holding CEF's include/ folder (the headers the bridge is built with).
+CreateMenu:
+  - {Menu: XR/Web Browser, Prefab: Prefabs/Web Browser.catprefab}
