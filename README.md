@@ -1,28 +1,32 @@
 # Web Browser (CatEngine package)
 
-Web pages in the world, for XR: Chromium, through the Chromium Embedded Framework (CEF), drawn
-at full resolution onto a window you use with your hands or controllers.
+Web pages as a UI element: Chromium, through the Chromium Embedded Framework (CEF), drawn at
+full resolution into a panel, with a toolbar, an address bar and an on-screen keyboard.
 
-Add **Create > XR > Web Browser** to a scene that has the OpenXR package's XR Rig, and play.
+**Create > UI > Web Browser** puts one in a canvas. It's an ordinary UI element: it takes the
+UI's pointer, so it works wherever the UI does. The scene needs an Event System.
 
-## Using it
+- **On screen**: the mouse clicks, drags (select text, sliders, maps) and scrolls; once the page
+  is clicked the computer's keyboard types into it (Ctrl+A / C / X / V / Z too).
+- **In XR**: the **XR Browser** addon to the OpenXR package (listed under OpenXR in the Package
+  Manager; it lives in `Addons/XRBrowser` here) puts it in a window of its own, used with
+  fingertips and lasers. This package knows nothing of XR.
 
-| | |
-|---|---|
-| Touch the page with a fingertip (or a controller's tip) | click |
-| Keep touching and move | drag: select text, sliders, scrollbars, maps |
-| Point and pull the trigger (pinch, with tracked hands) | click / drag from afar |
-| Thumbstick up / down while pointing at the page | scroll |
-| Grab the bar under the window (grip, or pinch it) | move the window |
+The toolbar: back, forward, reload (stop while loading), the address (click it and type: no dot
+or a space and it's a Google search), **Keys** (the on-screen keyboard), **+** (a new window),
+**X**. Links that open a new window, and sign-in popups, get windows of their own beside the one
+that opened them; a page that closes itself closes its window.
 
-The toolbar: back, forward, reload (stop while loading), the address (touch it to type one: no
-dot or a space and it's a Google search), **Keys** (the keyboard), **+** (a new window), **X**.
+## Pieces (scripts)
 
-The keyboard comes up by itself when a page wants typing and goes when it doesn't. Shift gives
-one capital; **?123** has the symbols.
-
-Links that open a new window, and sign-in popups, get windows of their own beside the one that
-opened them. A page that closes itself (`window.close()`, a finished sign-in) closes its window.
+- `WebView`, on a Panel: the page. Usable alone (a page inside a game's own UI): `Load`, `Back`,
+  `Forward`, `Reload`, `GetUrl`, `GetTitle`, `Type`, `PressKey`, `Scroll`; fields `Url`,
+  `PageWidth` / `PageHeight` (the texture's pixels), `Zoom` (1.25: 1280 pixels lay out as 1024
+  CSS pixels), `Muted`, `UseComputerKeyboard`.
+- `WebBrowser`, the element's root: the toolbar, new windows (`WindowPrefab`: what a new window
+  is; this element's prefab unless set), the keyboard (`KeyboardWhenTyping`: brings it up when a
+  page wants typing).
+- `WebKeyboard`: the on-screen keyboard; `WebBrowserControl`: a button or key.
 
 ## Settings (Settings > WebBrowser)
 
@@ -37,20 +41,12 @@ opened them. A page that closes itself (`window.close()`, a finished sign-in) cl
 ## How it works
 
 `Native/` holds a small C bridge to CEF (`cat_web_host.cc`) and the helper program Chromium
-starts its other processes from (`cat_web_helper.cc`). The first time a window opens they're
-built with g++ into `~/.cache/CatEngine/WebBrowser/<hash>/` (rebuilt when they or the settings
-change) and loaded once: CEF can only be started once a process.
-
-Pages render off-screen into a `DynamicTexture` (Script API 7) on the window's Page panel. The
-window script (`Scripts/WebBrowserWindow`) does its own hit-testing of fingertips and rays
-against the window and keyboard canvases. `Tools/make_prefab.py` regenerates the prefab.
-
-For scripts: `WebBrowserWindow::Load(url)`, `GetUrl()`, `GetTitle()`; the fields `Url`,
-`PageWidth` / `PageHeight` (the texture's pixels), `Zoom` (1.25: 1280 pixels lay out as 1024 CSS
-pixels), `Muted`.
+starts its other processes from (`cat_web_helper.cc`). The first time a page opens they're built
+with g++ into `~/.cache/CatEngine/WebBrowser/<hash>/` (again when they or the settings change)
+and loaded once: CEF can only be started once a process. Pages render off-screen into a
+`DynamicTexture`. `Tools/make_prefabs.py` generates this package's prefab and the XR Browser's.
 
 ## Not yet
 
 - Built games: the bridge is built from the package's sources, which games don't ship yet.
 - Audio plays through Chromium directly (not the engine's mixer).
-- Text editing beyond typing, Backspace and Enter (arrows, selection keys) on the keyboard.
