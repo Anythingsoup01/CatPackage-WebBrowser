@@ -1,8 +1,8 @@
-# XR Browser (an addon to the OpenXR package)
+# XR Browser (an addon to the OpenXR and Web Browser packages)
 
-The Web Browser package's browser in a window of its own, for XR. It adds nothing to either
-package: it needs both (installing it from the Package Manager, where it's listed under OpenXR,
-installs what's missing).
+The Web Browser package's browser in a window of its own, for XR. It joins the two without
+either knowing of the other. The Package Manager lists it under both; installing it installs
+whichever of them the project doesn't have yet.
 
 **Create > XR > Web Browser** places one; the scene needs the OpenXR package's XR Rig (its
 XRUIPointer does the touching and pointing) and an Event System.

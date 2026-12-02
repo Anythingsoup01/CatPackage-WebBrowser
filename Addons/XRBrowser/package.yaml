@@ -1,7 +1,7 @@
 Name: XRBrowser
 DisplayName: XR Browser
-Version: 0.1.0
-AddonFor: OpenXR
+Version: 0.1.1
+AddonFor: [OpenXR, WebBrowser]
 Description: >-
   The Web Browser package in a window of its own for XR: touch the page to click, keep touching
   to drag, point and pull the trigger from afar, a thumbstick to scroll; a keyboard that comes

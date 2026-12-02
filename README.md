@@ -8,9 +8,10 @@ UI's pointer, so it works wherever the UI does. The scene needs an Event System.
 
 - **On screen**: the mouse clicks, drags (select text, sliders, maps) and scrolls; once the page
   is clicked the computer's keyboard types into it (Ctrl+A / C / X / V / Z too).
-- **In XR**: the **XR Browser** addon to the OpenXR package (listed under OpenXR in the Package
-  Manager; it lives in `Addons/XRBrowser` here) puts it in a window of its own, used with
-  fingertips and lasers. This package knows nothing of XR.
+- **In XR**: the **XR Browser** addon (listed under this package and under OpenXR in the
+  Package Manager; installing it brings whichever of the two is missing; it lives in
+  `Addons/XRBrowser` here) puts it in a window of its own, used with fingertips and lasers. This
+  package knows nothing of XR.
 
 The toolbar: back, forward, reload (stop while loading), the address (click it and type: no dot
 or a space and it's a Google search), **Keys** (the on-screen keyboard), **+** (a new window),
