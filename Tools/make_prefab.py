@@ -1,14 +1,10 @@
 #!/usr/bin/env python3
-"""Writes the package's prefabs (run from anywhere):
+"""Writes Prefabs/Web Browser.catprefab, the Web Browser UI element (run from anywhere).
 
-  Prefabs/Web Browser.catprefab                   the Web Browser UI element (any canvas)
-  Addons/XRBrowser/Prefabs/XR Browser.catprefab   the XR Browser addon's window: the same element
-                                                  on a world canvas, a bar to move it by, and the
-                                                  keyboard on a canvas of its own, tilted
-
-Both are built from the same pieces, so the element and the XR window stay alike. Names and
-actions matter: the scripts find their parts by them. IDs are seeded: the output is the same
-every run.
+Also a module: packages that put the element somewhere of their own (the XR Browser addon)
+import it and build from the same pieces (browser(), keyboard(), panel(), canvas(), write()), so
+they stay alike. Names and actions matter: the scripts find their parts by them. IDs are seeded:
+the output is the same every run.
 """
 import os
 import random
@@ -16,12 +12,10 @@ import random
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 ELEMENT_HANDLE = 7340591236548021001  # (WebBrowser.h kElementPrefab)
-XR_HANDLE = 7340591236548021002
 
 PAGE_W, PAGE_H, TOOLBAR_H = 1280, 720, 64
 ELEMENT_W, ELEMENT_H = PAGE_W, PAGE_H + TOOLBAR_H
 KEYBOARD_W, KEYBOARD_H, KEY_COUNT = 1120, 400, 56
-XR_HANDLE_H, XR_PPU, XR_KEYBOARD_PPU = 28, 1400.0, 1600.0
 
 rng = random.Random(0xCA7B0A5)
 
@@ -177,7 +171,7 @@ def canvas(e, w, h, ppu):
                  ScaleMode=0, ScaleFactor=1, ReferenceResolution=[1920, 1080], ScreenMatchMode=0, MatchWidthOrHeight=0.5)
 
 
-def write(entity, folder, name, handle, package):
+def write(entity, folder, name, handle, package, root=ROOT):
     out = ["Prefab: CatEngine Prefab", "Entities:"]
     entity.write(out, 2, 0)
     os.makedirs(folder, exist_ok=True)
@@ -186,24 +180,8 @@ def write(entity, folder, name, handle, package):
     with open(os.path.join(folder, name + ".catprefabasset"), "w") as f:
         f.write(f"Handle: {handle}\nName: {name}\nFilePath: Packages/{package}/Prefabs/{name}.catprefabasset\n"
                 f"SourceFilePath: Packages/{package}/Prefabs/{name}.catprefab\nType: Prefab\nVersion: 1")
-    print("wrote", os.path.relpath(os.path.join(folder, name + ".catprefab"), ROOT))
+    print("wrote", os.path.relpath(os.path.join(folder, name + ".catprefab"), root))
 
 
-# The element.
-write(browser(), os.path.join(ROOT, "Prefabs"), "Web Browser", ELEMENT_HANDLE, "WebBrowser")
-
-# The XR window: the element on a world canvas with a bar under it, and the keyboard on its own.
-xr = Entity("XR Browser")
-xr.script("XRBrowser")
-window_h = ELEMENT_H + XR_HANDLE_H
-window = xr.child(Entity("Window"))
-canvas(window, ELEMENT_W, window_h, XR_PPU)
-window.child(browser(0, window_h / 2 - ELEMENT_H / 2, own_keyboard=False, KeyboardWhenTyping=field(True),
-                     WindowPrefab=prefab_field(XR_HANDLE)))
-window.child(panel("Handle", 0, -window_h / 2 + XR_HANDLE_H / 2, 360, 16, (0.55, 0.58, 0.64, 0.9)))
-keys = xr.child(Entity("Keyboard Canvas"))
-keys.position = [0.0, -window_h / 2 / XR_PPU - 0.16, 0.14]
-keys.rotation = [-0.6, 0.0, 0.0]  # (tilted back, toward someone standing in front)
-canvas(keys, KEYBOARD_W, KEYBOARD_H, XR_KEYBOARD_PPU)
-keys.child(keyboard("On-Screen Keyboard", 0, 0))
-write(xr, os.path.join(ROOT, "Addons", "XRBrowser", "Prefabs"), "XR Browser", XR_HANDLE, "XRBrowser")
+if __name__ == "__main__":
+    write(browser(), os.path.join(ROOT, "Prefabs"), "Web Browser", ELEMENT_HANDLE, "WebBrowser")

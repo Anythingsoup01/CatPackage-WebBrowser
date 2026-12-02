@@ -93,8 +93,10 @@ void WebView::OnUpdate(float ts) {
   // Clicking somewhere else with the mouse takes the keyboard away.
   if (s_Focused == (uint64_t)*this && !m_Hovered && !m_Buttons && Input::MouseButtonPressed(MouseButton::Left))
     s_Focused = 0;
-  if (s_Focused == (uint64_t)*this && UseComputerKeyboard)
+  if (s_Focused == (uint64_t)*this && UseComputerKeyboard) {
+    Input::CaptureKeyboard(); // (the editor's shortcuts leave its keys alone)
     TypeFromComputer();
+  }
 }
 
 bool WebView::PointerPixel(int32_t &x, int32_t &y) const {
@@ -181,6 +183,10 @@ void WebView::TypeFromComputer() {
 }
 
 void WebView::Focus() { s_Focused = (uint64_t)*this; }
+void WebView::Unfocus() {
+  if (s_Focused == (uint64_t)*this)
+    s_Focused = 0;
+}
 bool WebView::HasFocus() const { return s_Focused == (uint64_t)*this; }
 
 void WebView::Load(const std::string &url) {

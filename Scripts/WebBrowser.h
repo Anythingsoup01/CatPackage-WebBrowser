@@ -3,8 +3,8 @@
 // A web browser as a UI element (Create > UI > Web Browser): a toolbar (back, forward, reload,
 // the address, the keyboard, a new window, close) over a page (WebView), with an on-screen
 // keyboard (WebKeyboard) for when there's no keyboard to hand. Put it in any canvas: with the
-// mouse in a screen canvas, with a laser or fingertips on a world canvas (the XR Browser addon
-// to the OpenXR package is this in a window of its own).
+// mouse in a screen canvas, with a laser or fingertips on a world canvas (the XR Browser addon,
+// a package of its own, is this in a window of its own).
 //
 // Links that open a new window, and sign-in popups, get windows of their own: WindowPrefab
 // (this element's prefab unless set), placed beside this one.
@@ -41,7 +41,7 @@ public:
   Object GetWindow() const;
   void OpenWindow(const std::string &url); // a new window beside this one
 
-  // (the Web Browser element's prefab: Tools/make_prefabs.py)
+  // (the Web Browser element's prefab: Tools/make_prefab.py)
   static constexpr uint64_t kElementPrefab = 7340591236548021001ull;
 
 private:

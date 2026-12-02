@@ -51,6 +51,7 @@ public:
   void PressKey(int32_t windowsKeyCode, int32_t modifiers = 0); // 1 Shift, 2 Ctrl, 4 Alt
   void Scroll(float dx, float dy); // pixels, where the pointer is (else the middle)
   void Focus();
+  void Unfocus(); // (the computer's keyboard goes elsewhere: the address bar)
   bool HasFocus() const;
   int32_t GetBrowserId() const { return m_Id; }
 

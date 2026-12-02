@@ -8,10 +8,9 @@ UI's pointer, so it works wherever the UI does. The scene needs an Event System.
 
 - **On screen**: the mouse clicks, drags (select text, sliders, maps) and scrolls; once the page
   is clicked the computer's keyboard types into it (Ctrl+A / C / X / V / Z too).
-- **In XR**: the **XR Browser** addon (listed under this package and under OpenXR in the
-  Package Manager; installing it brings whichever of the two is missing; it lives in
-  `Addons/XRBrowser` here) puts it in a window of its own, used with fingertips and lasers. This
-  package knows nothing of XR.
+- **In XR**: the optional **XR Browser** addon (a package of its own, offered on this package's
+  page and OpenXR's in the Package Manager; it requires both) puts it in a window of its own,
+  used with fingertips and lasers. This package knows nothing of XR and needs nothing else.
 
 The toolbar: back, forward, reload (stop while loading), the address (click it and type: no dot
 or a space and it's a Google search), **Keys** (the on-screen keyboard), **+** (a new window),
@@ -45,7 +44,7 @@ that opened them; a page that closes itself closes its window.
 starts its other processes from (`cat_web_helper.cc`). The first time a page opens they're built
 with g++ into `~/.cache/CatEngine/WebBrowser/<hash>/` (again when they or the settings change)
 and loaded once: CEF can only be started once a process. Pages render off-screen into a
-`DynamicTexture`. `Tools/make_prefabs.py` generates this package's prefab and the XR Browser's.
+`DynamicTexture`. `Tools/make_prefab.py` generates this package's prefab; the XR Browser's generator builds from it.
 
 ## Not yet
 

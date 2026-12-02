@@ -112,8 +112,12 @@ void WebBrowser::OnUpdate(float ts) {
   }
   m_WasTyping = typing;
 
+  // Clicking into the page ends typing an address.
+  if (m_EditingAddress && view->HasFocus())
+    EditAddress(false);
   // Typing an address with the computer's keyboard.
   if (m_EditingAddress) {
+    Input::CaptureKeyboard();
     m_AddressEdit += Input::GetTypedText();
     if (Input::WasKeyTyped(KeyCode::Backspace))
       TypeKey(8);
@@ -174,7 +178,12 @@ void WebBrowser::Press(const std::string &action) {
 void WebBrowser::EditAddress(bool on) {
   m_EditingAddress = on;
   m_AddressEdit.clear();
-  if (on && m_Keyboard && !Input::KeyPressed(KeyCode::LeftShift)) // (the on-screen one, when there is one)
+  if (on)
+    if (WebView *view = GetView())
+      view->Unfocus();
+  // The on-screen keyboard, when there is one, unless the mouse clicked (the computer's
+  // keyboard is at hand then).
+  if (on && m_Keyboard && !Input::MouseButtonPressed(MouseButton::Left))
     ShowKeyboard(true);
   UpdateToolbar();
 }
