@@ -1,16 +1,16 @@
 Name: WebBrowser
 DisplayName: Web Browser
-Version: 0.2.1
+Version: 0.3.0
 Description: >-
   Web pages as a UI element: Chromium (through the Chromium Embedded Framework) drawn at full
-  resolution into a panel, with a toolbar, an address bar and an on-screen keyboard. Works in any
+  resolution into a panel, with a toolbar and an address bar. Works in any
   canvas with the UI's pointer: the mouse and keyboard on screen, lasers and fingertips in XR
   (the optional XR Browser addon). Links' new windows and sign-in popups open
   windows of their own; sign-ins (a Google account...) can be kept between runs.
   Needs CEF installed (Arch: the AUR "cef" package).
 Author: CatEngine
 License: Apache-2.0
-ScriptAPI: 9
+ScriptAPI: 11
 Keywords: [web, browser, chromium, cef, ui, keyboard]
 Settings:
   - Name: HomePage

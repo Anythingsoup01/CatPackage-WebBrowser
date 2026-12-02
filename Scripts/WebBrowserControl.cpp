@@ -30,11 +30,16 @@ void WebBrowserControl::OnUpdate(float ts) {
 void WebBrowserControl::OnPointerDown(int32_t button) {
   if (button != 0 || !Enabled)
     return;
+  WebBrowser *browser = GetScriptInParent<WebBrowser>();
+  if (browser && !browser->Interactable)
+    return; // (for show)
   Flash();
   if (Action == "key") {
     if (WebKeyboard *keyboard = GetScriptInParent<WebKeyboard>())
       keyboard->Press(*this);
-  } else if (WebBrowser *browser = GetScriptInParent<WebBrowser>()) {
+  } else if (browser && (Action == "tab" || Action == "close tab")) {
+    browser->PressTab(Action, (uint64_t)*this); // (which tab: this one, or the one it's the x of)
+  } else if (browser) {
     browser->Press(Action);
   }
 }

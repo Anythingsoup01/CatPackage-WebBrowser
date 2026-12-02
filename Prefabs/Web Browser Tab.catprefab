@@ -1,0 +1,186 @@
+Prefab: CatEngine Prefab
+Entities:
+  - Entity: 5768508545369513686
+    TagComponent:
+      Tag: None
+    LayerComponent:
+      Layer: Default
+      RenderLayers: 1
+    NameComponent:
+      Name: "Tab"
+    ObjectStateComponent:
+      Locked: false
+      SelfLocked: false
+      HierarchyLocked: false
+      Active: true
+      SelfActive: true
+      HierarchyActive: true
+    TransformComponent:
+      LocalPosition: [0.0, 0.0, 0.0]
+      LocalRotation: [0.0, 0.0, 0.0]
+      LocalScale: [1, 1, 1]
+    RectTransformComponent:
+      AnchorPreset: 4
+      AnchorMin: [0.5, 0.5]
+      AnchorMax: [0.5, 0.5]
+      Pivot: [0.5, 0.5]
+      Position: [0.0, 0.0]
+      Size: [240.0, 40.0]
+      Rotation: 0
+    PanelComponent:
+      Color: [0.16, 0.18, 0.23, 1.0]
+      Texture: 0
+      RaycastTarget: true
+      Atlas: 0
+      AtlasRegion: ""
+    ScriptComponentContainer:
+      - ScriptComponent:
+          ScriptID: 109767444
+          ClassName: WebBrowserControl
+          Fields:
+            - FieldID: 2573155277
+              FieldName: Action
+              FieldType: String
+              FieldSize: 32
+              IsVector: false
+              Value: "tab"
+    RelationshipComponent:
+      ParentID: 0
+      Children:
+      - Entity: 3207196028529418719
+        TagComponent:
+          Tag: None
+        LayerComponent:
+          Layer: Default
+          RenderLayers: 1
+        NameComponent:
+          Name: "Label"
+        ObjectStateComponent:
+          Locked: false
+          SelfLocked: false
+          HierarchyLocked: false
+          Active: true
+          SelfActive: true
+          HierarchyActive: true
+        TransformComponent:
+          LocalPosition: [0.0, 0.0, 0.0]
+          LocalRotation: [0.0, 0.0, 0.0]
+          LocalScale: [1, 1, 1]
+        RectTransformComponent:
+          AnchorPreset: 9
+          AnchorMin: [0, 0]
+          AnchorMax: [1, 1]
+          Pivot: [0.5, 0.5]
+          Position: [-14.0, 0.0]
+          Size: [-52.0, 0.0]
+          Rotation: 0
+        TextComponent:
+          Text: "New Tab"
+          Font: 0
+          FontSize: 22
+          AutoSize: false
+          MinFontSize: 10
+          MaxFontSize: 72
+          Color: [0.92, 0.94, 0.98, 1.0]
+          Alignment: 0
+          VerticalAlignment: 1
+          Wrap: false
+          LineSpacing: 1
+          CharacterSpacing: 0
+          RaycastTarget: false
+        RelationshipComponent:
+          ParentID: 5768508545369513686
+          Children:
+            []
+      - Entity: 4870429571548482860
+        TagComponent:
+          Tag: None
+        LayerComponent:
+          Layer: Default
+          RenderLayers: 1
+        NameComponent:
+          Name: "Close Tab"
+        ObjectStateComponent:
+          Locked: false
+          SelfLocked: false
+          HierarchyLocked: false
+          Active: true
+          SelfActive: true
+          HierarchyActive: true
+        TransformComponent:
+          LocalPosition: [0.0, 0.0, 0.0]
+          LocalRotation: [0.0, 0.0, 0.0]
+          LocalScale: [1, 1, 1]
+        RectTransformComponent:
+          AnchorPreset: 4
+          AnchorMin: [0.5, 0.5]
+          AnchorMax: [0.5, 0.5]
+          Pivot: [0.5, 0.5]
+          Position: [100.0, 0.0]
+          Size: [30.0, 30.0]
+          Rotation: 0
+        PanelComponent:
+          Color: [0.16, 0.18, 0.23, 1.0]
+          Texture: 0
+          RaycastTarget: true
+          Atlas: 0
+          AtlasRegion: ""
+        ScriptComponentContainer:
+          - ScriptComponent:
+              ScriptID: 109767444
+              ClassName: WebBrowserControl
+              Fields:
+                - FieldID: 2573155277
+                  FieldName: Action
+                  FieldType: String
+                  FieldSize: 32
+                  IsVector: false
+                  Value: "close tab"
+        RelationshipComponent:
+          ParentID: 5768508545369513686
+          Children:
+          - Entity: 4960420991399967120
+            TagComponent:
+              Tag: None
+            LayerComponent:
+              Layer: Default
+              RenderLayers: 1
+            NameComponent:
+              Name: "Label"
+            ObjectStateComponent:
+              Locked: false
+              SelfLocked: false
+              HierarchyLocked: false
+              Active: true
+              SelfActive: true
+              HierarchyActive: true
+            TransformComponent:
+              LocalPosition: [0.0, 0.0, 0.0]
+              LocalRotation: [0.0, 0.0, 0.0]
+              LocalScale: [1, 1, 1]
+            RectTransformComponent:
+              AnchorPreset: 9
+              AnchorMin: [0, 0]
+              AnchorMax: [1, 1]
+              Pivot: [0.5, 0.5]
+              Position: [0.0, 0.0]
+              Size: [-12.0, 0.0]
+              Rotation: 0
+            TextComponent:
+              Text: "x"
+              Font: 0
+              FontSize: 22
+              AutoSize: false
+              MinFontSize: 10
+              MaxFontSize: 72
+              Color: [0.92, 0.94, 0.98, 1.0]
+              Alignment: 1
+              VerticalAlignment: 1
+              Wrap: false
+              LineSpacing: 1
+              CharacterSpacing: 0
+              RaycastTarget: false
+            RelationshipComponent:
+              ParentID: 4870429571548482860
+              Children:
+                []

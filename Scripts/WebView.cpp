@@ -1,5 +1,6 @@
 #include "WebView.h"
 
+#include "WebBrowser.h"
 #include "WebBrowserNative.h"
 
 #include <algorithm>
@@ -35,9 +36,15 @@ void WebView::OnStart() {
   if (m_Id) {
     api.Resize(m_Id, PageWidth, PageHeight, Zoom);
   } else {
-    if (Url.empty())
-      Url = Application::GetPackageSetting("WebBrowser", "HomePage", "https://www.google.com");
-    m_Id = api.Create(PageWidth, PageHeight, Zoom, Url.c_str());
+    // Its own Url, else its browser's default, else the home page (its own stays empty: it
+    // follows the browser's).
+    std::string url = Url;
+    if (url.empty()) {
+      WebBrowser *browser = GetScriptInParent<WebBrowser>();
+      url = browser ? browser->GetDefaultUrl()
+                    : Application::GetPackageSetting("WebBrowser", "HomePage", "https://www.google.com");
+    }
+    m_Id = api.Create(PageWidth, PageHeight, Zoom, url.c_str());
     if (!m_Id) {
       Console::Error("WebBrowser: couldn't open a page: {}", api.LastError());
       m_Failed = true;
@@ -84,6 +91,10 @@ void WebView::OnUpdate(float ts) {
       std::memcpy(m_Flipped.data() + (size_t)(PageHeight - 1 - y) * row, m_Pixels.data() + (size_t)y * row, row);
     m_Texture.SetPixels(m_Flipped.data(), m_Flipped.size());
   }
+  if (!Interactable) {
+    LetGo();
+    return;
+  }
   // The pointer: moving over it, or dragging (held, wherever it goes).
   int32_t x, y;
   if ((m_Hovered || m_Buttons) && PointerPixel(x, y) && (x != m_LastX || y != m_LastY)) {
@@ -97,6 +108,93 @@ void WebView::OnUpdate(float ts) {
     Input::CaptureKeyboard(); // (the editor's shortcuts leave its keys alone)
     TypeFromComputer();
   }
+  // The cursor, as a browser shows it.
+  if (ShowCursor && m_Hovered) {
+    const Cursor cursor = GetCursor();
+    if (cursor != Cursor::Arrow)
+      Input::SetCursorShape(cursor == Cursor::Hand ? CursorShape::Hand : CursorShape::Text);
+  }
+}
+
+int32_t WebView::CreateBrowser(const std::string &url) {
+  Native::Api &api = Native::Get();
+  if (!api.Loaded)
+    return 0;
+  const int32_t id = api.Create(PageWidth, PageHeight, Zoom, url.c_str());
+  if (!id)
+    Console::Error("WebBrowser: couldn't open a page: {}", api.LastError());
+  else
+    api.SetMuted(id, Muted ? 1 : 0);
+  return id;
+}
+
+void WebView::ShowBrowser(int32_t browserId) {
+  Native::Api &api = Native::Get();
+  if (!api.Loaded || browserId == m_Id || !browserId)
+    return;
+  if (m_Id) {
+    LetGo();
+    if (s_Focused == (uint64_t)*this)
+      s_Focused = 0;
+    if (!m_Flipped.empty())
+      m_Frames[m_Id] = std::move(m_Flipped); // (shown again from this until it paints anew)
+    m_Flipped.clear();
+  }
+  m_Id = browserId;
+  m_Closed = false;
+  m_Failed = false;
+  api.Resize(m_Id, PageWidth, PageHeight, Zoom); // (and it paints: it may have been a different size)
+  api.SetMuted(m_Id, Muted ? 1 : 0);
+  // Its last picture, else white until it paints.
+  auto it = m_Frames.find(m_Id);
+  if (it != m_Frames.end() && it->second.size() == (size_t)PageWidth * PageHeight * 4) {
+    m_Flipped = std::move(it->second);
+    m_Texture.SetPixels(m_Flipped.data(), m_Flipped.size());
+  } else {
+    std::fill(m_Pixels.begin(), m_Pixels.end(), (uint8_t)255);
+    m_Texture.SetPixels(m_Pixels.data(), m_Pixels.size());
+  }
+  if (it != m_Frames.end())
+    m_Frames.erase(it);
+}
+
+void WebView::SetPageSize(int32_t width, int32_t height) {
+  width = std::clamp(width, 320, 3840);
+  height = std::clamp(height, 240, 2160);
+  if (width == PageWidth && height == PageHeight)
+    return;
+  PageWidth = width;
+  PageHeight = height;
+  if (!m_Texture || !HasComponent<Panel>())
+    return; // (not started: OnStart uses the new size)
+  m_Texture.Release();
+  m_Texture = DynamicTexture::Create((uint32_t)PageWidth, (uint32_t)PageHeight);
+  m_Pixels.assign((size_t)PageWidth * PageHeight * 4, 255);
+  m_Flipped.clear();
+  m_Frames.clear(); // (pictures of the old size)
+  m_Texture.SetPixels(m_Pixels.data(), m_Pixels.size());
+  GetComponent<Panel>().texture() = (Texture)m_Texture;
+  if (m_Id && Native::Get().Loaded)
+    Native::Get().Resize(m_Id, PageWidth, PageHeight, Zoom);
+}
+
+void WebView::LetGo() {
+  Native::Api &api = Native::Get();
+  for (int32_t cef = 0; cef < 3; ++cef)
+    if (m_Buttons & (1 << cef))
+      api.MouseButton(m_Id, m_LastX, m_LastY, cef, 1, m_Clicks);
+  if (m_Buttons || m_LastX >= 0)
+    api.MouseMove(m_Id, m_LastX, m_LastY, 0, 1); // (the page sees the pointer leave: no hover left lit)
+  m_Buttons = 0;
+  m_LastX = m_LastY = -1;
+  Unfocus();
+}
+
+WebView::Cursor WebView::GetCursor() const {
+  if (!Interactable || !m_Hovered || !m_Id || !Native::Get().Loaded)
+    return Cursor::Arrow;
+  const int32_t state = Native::Get().State(m_Id);
+  return state & Native::OverLink ? Cursor::Hand : state & Native::OverText ? Cursor::Text : Cursor::Arrow;
 }
 
 bool WebView::PointerPixel(int32_t &x, int32_t &y) const {
@@ -113,14 +211,14 @@ void WebView::OnPointerEnter() { m_Hovered = true; }
 void WebView::OnPointerExit() {
   m_Hovered = false;
   Native::Api &api = Native::Get();
-  if (api.Loaded && m_Id && !m_Buttons)
+  if (api.Loaded && m_Id && !m_Buttons && Interactable)
     api.MouseMove(m_Id, m_LastX, m_LastY, 0, 1);
 }
 
 void WebView::OnPointerDown(int32_t button) {
   Native::Api &api = Native::Get();
   int32_t x, y;
-  if (!api.Loaded || !m_Id || !PointerPixel(x, y))
+  if (!api.Loaded || !m_Id || !Interactable || !PointerPixel(x, y))
     return;
   const int32_t cef = CefButton(button);
   m_Buttons |= 1 << cef;
@@ -145,7 +243,10 @@ void WebView::OnPointerUp(int32_t button) {
   api.MouseButton(m_Id, x, y, cef, 1, m_Clicks);
 }
 
-void WebView::OnScroll(float dx, float dy) { Scroll(dx * 100.0f, dy * 100.0f); }
+void WebView::OnScroll(float dx, float dy) {
+  if (Interactable && Scrollable)
+    Scroll(dx * 100.0f, dy * 100.0f);
+}
 
 void WebView::Scroll(float dx, float dy) {
   Native::Api &api = Native::Get();
